@@ -8,27 +8,57 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-# အသံ ၄ မျိုး သတ်မှတ်ချက် (လူကြီး ၂ မျိုး + ကလေး ၂ မျိုး)
+# တစ်ခုနှင့်တစ်ခု လုံးဝမတူသော မြန်မာအသံ ၁၀ မျိုး
 VOICE_PRESETS = {
-    "adult_man": {
-        "voice": "my-MM-ThihaNeural",
-        "pitch": "+0Hz",
-        "rate_offset": 0
-    },
-    "adult_woman": {
+    "woman_normal": {
         "voice": "my-MM-NilarNeural",
         "pitch": "+0Hz",
         "rate_offset": 0
     },
-    "child_boy": {
+    "man_normal": {
         "voice": "my-MM-ThihaNeural",
-        "pitch": "+35Hz",
-        "rate_offset": 5
+        "pitch": "+0Hz",
+        "rate_offset": 0
     },
-    "child_girl": {
+    "girl_child": {
         "voice": "my-MM-NilarNeural",
-        "pitch": "+30Hz",
-        "rate_offset": 5
+        "pitch": "+85Hz",
+        "rate_offset": 12
+    },
+    "boy_child": {
+        "voice": "my-MM-ThihaNeural",
+        "pitch": "+95Hz",
+        "rate_offset": 12
+    },
+    "girl_teen": {
+        "voice": "my-MM-NilarNeural",
+        "pitch": "+45Hz",
+        "rate_offset": 6
+    },
+    "boy_teen": {
+        "voice": "my-MM-ThihaNeural",
+        "pitch": "+50Hz",
+        "rate_offset": 6
+    },
+    "woman_deep": {
+        "voice": "my-MM-NilarNeural",
+        "pitch": "-25Hz",
+        "rate_offset": -5
+    },
+    "man_deep": {
+        "voice": "my-MM-ThihaNeural",
+        "pitch": "-35Hz",
+        "rate_offset": -6
+    },
+    "grandma": {
+        "voice": "my-MM-NilarNeural",
+        "pitch": "-45Hz",
+        "rate_offset": -15
+    },
+    "grandpa": {
+        "voice": "my-MM-ThihaNeural",
+        "pitch": "-55Hz",
+        "rate_offset": -15
     }
 }
 
@@ -36,7 +66,7 @@ VOICE_PRESETS = {
 def home():
     return jsonify({
         "status": "OK",
-        "message": "My Custom Edge-TTS Server is Live!",
+        "message": "My Custom Edge-TTS Server (10 Voices) is Live!",
         "available_voices": list(VOICE_PRESETS.keys())
     })
 
@@ -47,22 +77,19 @@ def text_to_speech():
         return jsonify({"error": "No text input provided"}), 400
 
     text = data['input']
-    requested_voice = data.get('voice', 'adult_woman')
+    requested_voice = data.get('voice', 'woman_normal')
     speed = float(data.get('speed', 1.0))
 
-    # ရွေးချယ်လိုက်သော အသံအမျိုးအစားကို စစ်ဆေးခြင်း
     if requested_voice in VOICE_PRESETS:
         preset = VOICE_PRESETS[requested_voice]
         voice_name = preset["voice"]
         pitch_str = preset["pitch"]
         rate_offset = preset["rate_offset"]
     else:
-        # တခြား Edge-TTS voice နာမည် တိုက်ရိုက်ထည့်လာပါက လက်ခံပေးခြင်း
         voice_name = requested_voice
         pitch_str = "+0Hz"
         rate_offset = 0
 
-    # စကားပြောနှုန်း (Rate) တွက်ချက်ခြင်း
     rate_percent = int((speed - 1.0) * 100) + rate_offset
     rate_str = f"{rate_percent:+d}%"
 
